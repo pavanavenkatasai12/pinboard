@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 
 type Post = {
@@ -11,13 +12,21 @@ type Post = {
 }
 
 export default function Home() {
-
+  const router = useRouter()
   const [posts, setPosts] = useState<Post[]>([])
   const [selectedPost, setSelectedPost] = useState<Post | null>(null)
 
   useEffect(() => {
+
+  const verified = localStorage.getItem("ageVerified")
+
+  if (!verified) {
+    router.push("/18")
+  } else {
     fetchPosts()
-  }, [])
+  }
+
+}, [])
 
   const fetchPosts = async () => {
 
