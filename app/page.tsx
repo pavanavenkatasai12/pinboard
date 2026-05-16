@@ -14,6 +14,7 @@ type Post = {
 export default function Home() {
   const router = useRouter()
   const [posts, setPosts] = useState<Post[]>([])
+  const [isAdmin, setIsAdmin] = useState(false)
   const [selectedPost, setSelectedPost] = useState<Post | null>(null)
 
   useEffect(() => {
@@ -24,6 +25,7 @@ export default function Home() {
     router.push("/18")
   } else {
     fetchPosts()
+    checkAdmin()
   }
 
 }, [])
@@ -37,6 +39,14 @@ export default function Home() {
 
     if (!error && data) {
       setPosts(data)
+    }
+  }
+  const checkAdmin = async () => {
+
+    const { data } = await supabase.auth.getUser()
+
+    if (data.user) {
+      setIsAdmin(true)
     }
   }
   const deletePost = async (post: Post) => {
@@ -135,15 +145,19 @@ export default function Home() {
                 {post.title}
               </h2>
 
-              <button
-                onClick={(e) => {
-                e.stopPropagation()
-                deletePost(post)
-                }}  
-                className="bg-red-500 hover:bg-red-600 px-3 py-1 rounded-lg text-sm"
-              >
-                Delete
-              </button>
+              {isAdmin && (
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    deletePost(post)
+                  }}
+                  className="bg-red-500 hover:bg-red-600 px-3 py-1 rounded-lg text-sm"
+                >
+                  Delete
+                </button>
+
+              )}
 
             </div>
 
